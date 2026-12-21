@@ -83,6 +83,11 @@
   .barre nav a { color: var(--doux); text-decoration: none; }
   .barre nav a:hover { color: var(--texte); }
   .barre nav a.lien { display: none; }
+  .barre nav a.btn-ins { display: inline-flex; align-items: center; min-height: 34px; padding: 0 .95em; border-radius: 999px; background: #C9A13B; color: #14161E; font: 600 .8rem/1 var(--corps); white-space: nowrap; transition: background .3s ease; }
+  .recu .spam { margin-top: 1rem; padding: .85rem 1rem; border-radius: 14px; background: rgba(201, 161, 59, .14); border: 1px solid rgba(201, 161, 59, .45); font-size: .93rem; }
+  .barre nav a.btn-ins:hover { background: #DDB548; color: #14161E; }
+  .barre nav { gap: .6rem; }
+  @media (max-width: 520px) { .barre .nom span { display: none; } }
   .pilule { display: inline-block; padding: .42em 1em; border-radius: 999px; background: var(--bleu); color: var(--sur-bleu) !important; font-weight: 600; text-decoration: none; }
   .pilule:hover { filter: brightness(1.08); }
   .pilule.grande { font-size: 1.05rem; padding: .7em 1.5em; }
@@ -448,6 +453,7 @@
     <nav aria-label="Navigation">
       <a class="lien" href="#bal">Le bal</a>
       <a class="lien" href="#equipe">Équipe</a>
+      <a class="btn-ins" id="btn-ins" href="#inscriptions">S’inscrire</a>
       <div class="voie" role="group" aria-label="Je suis">
         <button type="button" data-voie="etudiant" aria-pressed="false">Étudiant</button>
         <button type="button" data-voie="sponsor" aria-pressed="false">Sponsor</button>
@@ -561,7 +567,7 @@
           <div class="grille-f">
             <div class="champ"><label for="f-prenom">Prénom</label><input id="f-prenom" name="prenom" autocomplete="given-name" required></div>
             <div class="champ"><label for="f-nom">Nom</label><input id="f-nom" name="nom" autocomplete="family-name" required></div>
-            <div class="champ"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required><small>Votre confirmation arrive à cette adresse.</small></div>
+            <div class="champ"><label for="f-email">E-mail</label><input id="f-email" name="email" type="email" autocomplete="email" inputmode="email" required><small>Votre confirmation arrive à cette adresse. Pensez à vérifier vos spams.</small></div>
             <div class="champ"><label for="f-tel">Téléphone</label><input id="f-tel" name="telephone" type="tel" autocomplete="tel" inputmode="tel" placeholder="+216 …" required></div>
           </div>
           <div class="champ"><span class="lib" id="lib-spe">Spécialité</span>
@@ -614,6 +620,7 @@
       <p>Votre référence : <b id="recu-ref"></b>. Notez-la, elle vous sera demandée au moment du paiement.</p>
       <p id="recu-mail"></p>
       <p>Paiement prévu : <b id="recu-pay"></b>. Dès que le comité l’aura reçu, votre inscription passera à « confirmée » et vous recevrez un second e-mail.</p>
+      <p class="spam"><b>Vous ne voyez pas notre e-mail ?</b> Regardez dans vos <b>spams</b> ou <b>courriers indésirables</b> (et l’onglet « Promotions » sur Gmail). Marquez-le comme « Non spam » pour recevoir la confirmation de paiement dans votre boîte principale.</p>
     </div>
   </section>
 
@@ -1201,6 +1208,12 @@ var EDITION = {
     }
     if (anime) demander();
   }
+  if ($('btn-ins')) $('btn-ins').addEventListener('click', function (e) {
+    e.preventDefault();
+    if (voie !== 'etudiant') choisir('etudiant', null);
+    var cible = $('inscriptions');
+    if (cible) setTimeout(function () { glisser(hautDe(cible) - (barre.offsetHeight || 48) - 8, 900); }, 60);
+  });
   boutonsVoie.forEach(function (b) {
     var mode = b.closest('.choisir') ? 'seuil' : b.closest('.portes') ? 'choix' : 'saut';
     b.addEventListener('click', function () { choisir(b.getAttribute('data-voie'), mode); });
@@ -1410,7 +1423,7 @@ var EDITION = {
     $('recu-pay').textContent = info.paiement === 'Main à main' ? 'main à main' : (info.paiement || '');
     $('recu-mail').textContent = retour ? 'Vous êtes déjà inscrit depuis cet appareil.'
       : info.email_envoye === false ? 'Un e-mail récapitulatif partira vers ' + info.email + ' dans les prochaines heures.'
-      : 'Un e-mail récapitulatif vient d’être envoyé à ' + info.email + '. Pensez à vérifier vos indésirables.';
+      : 'Un e-mail récapitulatif vient d’être envoyé à ' + info.email + '.';
     form.hidden = true; recu.hidden = false; majFormulaire();
     if (!retour) { recu.focus(); recu.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'center' }); }
   }
